@@ -1,0 +1,1209 @@
+{
+ "id": "biobuzz",
+ "title": "BIOBUZZ presented by RTX",
+ "years": "2026-27",
+ "code": "biobuzz.Biobuzz",
+ "frame": "origin on the tiles at the field centre; +x toward the blue alliance wall, +y away from the audience, z up",
+ "view": {
+  "audience": "-y",
+  "alliance_walls": {
+   "red": "-x",
+   "blue": "+x"
+  }
+ },
+ "field_m": [
+  3.6576,
+  3.6576
+ ],
+ "tile_m": 0.6096,
+ "wall_height_m": 0.305,
+ "alliance": "red",
+ "symmetry": "rotate",
+ "partner": "mirror_y",
+ "start": {
+  "red": [
+   [
+    -1.55,
+    -0.3,
+    0
+   ],
+   [
+    -1.55,
+    0.3,
+    0
+   ]
+  ],
+  "blue": [
+   [
+    1.55,
+    0.3,
+    180
+   ],
+   [
+    1.55,
+    -0.3,
+    180
+   ]
+  ]
+ },
+ "robot": {
+  "capacity": 4
+ },
+ "preload": {
+  "piece": "pollen",
+  "colors": [
+   "yellow",
+   "yellow",
+   "yellow",
+   "yellow"
+  ]
+ },
+ "game_pieces": {
+  "pollen": {
+   "shape": "sphere",
+   "diameter_m": 0.071,
+   "mass_kg": 0.022,
+   "colors": {
+    "yellow": 40
+   },
+   "bounce": 0.35,
+   "friction": 0.6,
+   "rolling_resistance": 0.12,
+   "perforated": true
+  },
+  "nectar": {
+   "shape": "sphere",
+   "diameter_m": 0.091,
+   "mass_kg": 0.037,
+   "colors": {
+    "red": 8,
+    "blue": 8
+   },
+   "rgb": {
+    "red": "#d8343a",
+    "blue": "#2f6fe0"
+   },
+   "bounce": 0.35,
+   "friction": 0.6,
+   "rolling_resistance": 0.12,
+   "perforated": true
+  }
+ },
+ "alliance_areas": {
+  "red": {
+   "x_m": [
+    -3.2038,
+    -1.9538
+   ],
+   "y_m": [
+    -1.4,
+    1.4
+   ]
+  },
+  "blue": {
+   "x_m": [
+    1.9538,
+    3.2038
+   ],
+   "y_m": [
+    -1.4,
+    1.4
+   ]
+  }
+ },
+ "structures": [
+  {
+   "name": "A-frame (red side)",
+   "box_m": [
+    0.06,
+    1.06,
+    0.35
+   ],
+   "at_m": [
+    -0.628,
+    0,
+    0.175
+   ],
+   "visible": false,
+   "mirror": "x"
+  },
+  {
+   "name": "axle",
+   "box_m": [
+    1.32,
+    0.036,
+    0.036
+   ],
+   "at_m": [
+    0,
+    0,
+    1.1165
+   ],
+   "friction": 0.25,
+   "visible": false
+  },
+  {
+   "name": "axle",
+   "cylinder_m": {
+    "from": [
+     -0.66,
+     0,
+     1.1165
+    ],
+    "to": [
+     0.66,
+     0,
+     1.1165
+    ],
+    "radius": 0.018
+   },
+   "color": "aluminum",
+   "collide": false
+  },
+  {
+   "name": "A-frame leg (red side)",
+   "beam_m": {
+    "from": [
+     -0.628,
+     -0.5,
+     0.02
+    ],
+    "to": [
+     -0.628,
+     0,
+     1.1565
+    ],
+    "width": 0.045
+   },
+   "color": "steel",
+   "friction": 0.25,
+   "mirror": "x"
+  },
+  {
+   "name": "A-frame leg (red side)",
+   "beam_m": {
+    "from": [
+     -0.628,
+     0.5,
+     0.02
+    ],
+    "to": [
+     -0.628,
+     0,
+     1.1565
+    ],
+    "width": 0.045
+   },
+   "color": "steel",
+   "friction": 0.25,
+   "mirror": "x"
+  },
+  {
+   "name": "A-frame base (red side)",
+   "beam_m": {
+    "from": [
+     -0.628,
+     -0.53,
+     0.025
+    ],
+    "to": [
+     -0.628,
+     0.53,
+     0.025
+    ],
+    "width": 0.05
+   },
+   "color": "steel",
+   "collide": false,
+   "mirror": "x"
+  },
+  {
+   "name": "A-frame crossbar (red side)",
+   "beam_m": {
+    "from": [
+     -0.628,
+     -0.39,
+     0.33
+    ],
+    "to": [
+     -0.628,
+     0.39,
+     0.33
+    ],
+    "width": 0.035
+   },
+   "color": "steel",
+   "collide": false,
+   "mirror": "x"
+  }
+ ],
+ "human_player": [
+  {
+   "id": "red-nectar",
+   "label": "+ Red NECTAR",
+   "key": "KeyN",
+   "title": "Human player: put one red NECTAR from the ALLIANCE AREA into the red LOADING ZONE (key N)",
+   "alliance": "red",
+   "piece": "nectar",
+   "color": "red",
+   "zone": "loading_zones/red",
+   "wall": "-x"
+  },
+  {
+   "id": "blue-nectar",
+   "label": "+ Blue NECTAR",
+   "key": "KeyM",
+   "title": "Human player: put one blue NECTAR from the ALLIANCE AREA into the blue LOADING ZONE (key M)",
+   "alliance": "blue",
+   "piece": "nectar",
+   "color": "blue",
+   "zone": "loading_zones/blue",
+   "wall": "+x"
+  }
+ ],
+ "loading_zones": {
+  "red": {
+   "x_m": [
+    -1.8288,
+    -1.5493
+   ],
+   "y_m": [
+    0.6224,
+    1.2064
+   ]
+  },
+  "blue": {
+   "x_m": [
+    1.5493,
+    1.8288
+   ],
+   "y_m": [
+    -1.2064,
+    -0.6224
+   ]
+  }
+ },
+ "gardens": {
+  "red": {
+   "x_m": [
+    -1.8288,
+    -1.2448
+   ],
+   "y_m": [
+    -1.8288,
+    -1.7778
+   ]
+  },
+  "blue": {
+   "x_m": [
+    1.2448,
+    1.8288
+   ],
+   "y_m": [
+    1.7778,
+    1.8288
+   ]
+  }
+ },
+ "flowers": {
+  "flower_red": {
+   "axis_m": [
+    -1.7388,
+    -0.6096
+   ],
+   "inward_yaw_rad": 0.0,
+   "opening_diameter_m": 0.1015,
+   "opening_height_m": 0.546,
+   "backstop_height_m": 0.0315,
+   "scoring_volume": {
+    "radius_m": 0.061,
+    "z_m": [
+     0.116,
+     0.546
+    ]
+   },
+   "retrieval_opening_m": [
+    0.011,
+    0.101
+   ]
+  },
+  "flower_rear": {
+   "axis_m": [
+    -0.6096,
+    1.7388
+   ],
+   "inward_yaw_rad": -1.570796,
+   "opening_diameter_m": 0.1015,
+   "opening_height_m": 0.546,
+   "backstop_height_m": 0.0315,
+   "scoring_volume": {
+    "radius_m": 0.061,
+    "z_m": [
+     0.116,
+     0.546
+    ]
+   },
+   "retrieval_opening_m": [
+    0.011,
+    0.101
+   ]
+  },
+  "flower_blue": {
+   "axis_m": [
+    1.7388,
+    0.6096
+   ],
+   "inward_yaw_rad": 3.141593,
+   "opening_diameter_m": 0.1015,
+   "opening_height_m": 0.546,
+   "backstop_height_m": 0.0315,
+   "scoring_volume": {
+    "radius_m": 0.061,
+    "z_m": [
+     0.116,
+     0.546
+    ]
+   },
+   "retrieval_opening_m": [
+    0.011,
+    0.101
+   ]
+  },
+  "flower_audience": {
+   "axis_m": [
+    0.6096,
+    -1.7388
+   ],
+   "inward_yaw_rad": 1.570796,
+   "opening_diameter_m": 0.1015,
+   "opening_height_m": 0.546,
+   "backstop_height_m": 0.0315,
+   "scoring_volume": {
+    "radius_m": 0.061,
+    "z_m": [
+     0.116,
+     0.546
+    ]
+   },
+   "retrieval_opening_m": [
+    0.011,
+    0.101
+   ]
+  }
+ },
+ "hives": {
+  "red": {
+   "pivot_m": [
+    -0.32375,
+    0.0,
+    1.1165
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "stops_rad": {
+    "rear_up": 0.523599,
+    "audience_up": -0.523599
+   },
+   "start_up": "audience"
+  },
+  "blue": {
+   "pivot_m": [
+    0.32375,
+    0.0,
+    1.1165
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "stops_rad": {
+    "rear_up": 0.523599,
+    "audience_up": -0.523599
+   },
+   "start_up": "rear"
+  }
+ },
+ "hive_frame": "origin on the pivot; x along the pivot axis; turns with the HIVE by phi about x; at phi = 0 the arm is level and +y points to the rear CELL",
+ "cells": {
+  "along_arm_m": [
+   0.2393,
+   0.5451
+  ],
+  "half_width_m": 0.254,
+  "floor_z_m": -0.035,
+  "wall_height_m": 0.1935,
+  "peak_height_m": 0.3555,
+  "open_end": "outer"
+ },
+ "apriltags": {
+  "family": "tag36h11",
+  "size_m": 0.0825,
+  "corner_order": "top-left, top-right, bottom-right, bottom-left",
+  "tags": {
+   "30": {
+    "hive": "red",
+    "cell": "rear",
+    "center_m": [
+     0.165,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.20625,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.12375,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.12375,
+      0.32135,
+      -0.056
+     ],
+     [
+      0.20625,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "31": {
+    "hive": "red",
+    "cell": "rear",
+    "center_m": [
+     0.07,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.11125,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.02875,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.02875,
+      0.32135,
+      -0.056
+     ],
+     [
+      0.11125,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "32": {
+    "hive": "red",
+    "cell": "rear",
+    "center_m": [
+     -0.07,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.02875,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.11125,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.11125,
+      0.32135,
+      -0.056
+     ],
+     [
+      -0.02875,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "33": {
+    "hive": "red",
+    "cell": "rear",
+    "center_m": [
+     -0.165,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.12375,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.20625,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.20625,
+      0.32135,
+      -0.056
+     ],
+     [
+      -0.12375,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "34": {
+    "hive": "red",
+    "cell": "audience",
+    "center_m": [
+     -0.165,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.20625,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.12375,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.12375,
+      -0.32135,
+      -0.056
+     ],
+     [
+      -0.20625,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "35": {
+    "hive": "red",
+    "cell": "audience",
+    "center_m": [
+     -0.07,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.11125,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.02875,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.02875,
+      -0.32135,
+      -0.056
+     ],
+     [
+      -0.11125,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "36": {
+    "hive": "red",
+    "cell": "audience",
+    "center_m": [
+     0.07,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.02875,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.11125,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.11125,
+      -0.32135,
+      -0.056
+     ],
+     [
+      0.02875,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "37": {
+    "hive": "red",
+    "cell": "audience",
+    "center_m": [
+     0.165,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.12375,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.20625,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.20625,
+      -0.32135,
+      -0.056
+     ],
+     [
+      0.12375,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "38": {
+    "hive": "blue",
+    "cell": "audience",
+    "center_m": [
+     -0.165,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.20625,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.12375,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.12375,
+      -0.32135,
+      -0.056
+     ],
+     [
+      -0.20625,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "39": {
+    "hive": "blue",
+    "cell": "audience",
+    "center_m": [
+     -0.07,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.11125,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.02875,
+      -0.40385,
+      -0.056
+     ],
+     [
+      -0.02875,
+      -0.32135,
+      -0.056
+     ],
+     [
+      -0.11125,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "40": {
+    "hive": "blue",
+    "cell": "audience",
+    "center_m": [
+     0.07,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.02875,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.11125,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.11125,
+      -0.32135,
+      -0.056
+     ],
+     [
+      0.02875,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "41": {
+    "hive": "blue",
+    "cell": "audience",
+    "center_m": [
+     0.165,
+     -0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.12375,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.20625,
+      -0.40385,
+      -0.056
+     ],
+     [
+      0.20625,
+      -0.32135,
+      -0.056
+     ],
+     [
+      0.12375,
+      -0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "42": {
+    "hive": "blue",
+    "cell": "rear",
+    "center_m": [
+     0.165,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.20625,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.12375,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.12375,
+      0.32135,
+      -0.056
+     ],
+     [
+      0.20625,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "43": {
+    "hive": "blue",
+    "cell": "rear",
+    "center_m": [
+     0.07,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      0.11125,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.02875,
+      0.40385,
+      -0.056
+     ],
+     [
+      0.02875,
+      0.32135,
+      -0.056
+     ],
+     [
+      0.11125,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "44": {
+    "hive": "blue",
+    "cell": "rear",
+    "center_m": [
+     -0.07,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.02875,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.11125,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.11125,
+      0.32135,
+      -0.056
+     ],
+     [
+      -0.02875,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "45": {
+    "hive": "blue",
+    "cell": "rear",
+    "center_m": [
+     -0.165,
+     0.3626,
+     -0.056
+    ],
+    "corners_m": [
+     [
+      -0.12375,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.20625,
+      0.40385,
+      -0.056
+     ],
+     [
+      -0.20625,
+      0.32135,
+      -0.056
+     ],
+     [
+      -0.12375,
+      0.32135,
+      -0.056
+     ]
+    ],
+    "right": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  }
+ },
+ "structure": {
+  "sign_board": {
+   "centre_m": [
+    0.0,
+    0.0,
+    1.2665
+   ],
+   "size_m": [
+    0.62,
+    0.012,
+    0.16
+   ]
+  },
+  "flower_top": {
+   "radius_m": 0.095,
+   "z_m": [
+    0.51,
+    0.55
+   ],
+   "bracket_reach_m": 0.09
+  },
+  "tape_m": 0.0254
+ },
+ "source": "BIOBUZZ presented by RTX (FTC 2026-27), Competition Manual TU07; layout as published by the field device of the ftc-biobuzz showcase. Dimensions re-checked against Competition Manual TU09 section 9 (2026-11-13): no changes."
+}

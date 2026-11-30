@@ -1,0 +1,333 @@
+plugins {
+    id 'application'
+}
+
+configurations {
+    // The official FTC SDK, used only by ApiConformanceTest to check that the simulator's SDK
+    // exposes nothing the real one doesn't (so TeamCode that builds here builds for the robot).
+    realFtcSdk {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+def ftcSdkVersion = '12.0.0'
+
+// OpenCascade compiled to WebAssembly (occt-import-js), which the Driver Station page runs to turn
+// a robot's STEP file into triangles. It comes from npm, as a plain download Gradle caches.
+def occtImportJsVersion = '0.0.23'
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'npm'
+                url = 'https://registry.npmjs.org'
+                patternLayout { artifact '[module]/-/[module]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'npm' }
+    }
+    // Scoped npm packages, "@group/name": the dependency's group is the scope without the "@".
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'npmScoped'
+                url = 'https://registry.npmjs.org'
+                patternLayout { artifact '@[organisation]/[module]/-/[module]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'codemirror'; includeGroup 'lezer'; includeGroup 'marijn' }
+    }
+}
+
+configurations {
+    occtImportJs {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+dependencies {
+    occtImportJs "npm:occt-import-js:${occtImportJsVersion}@tgz"
+}
+
+def occtWebDir = layout.buildDirectory.dir('generated/occt')
+def unpackOcct = tasks.register('unpackOcct', Sync) {
+    description = 'Puts occt-import-js (the STEP reader the Driver Station page uses) into the web resources.'
+    from({ tarTree(configurations.occtImportJs.singleFile) }) {
+        // (js/occt-worker.js, not the package's own worker, runs it: it reports failures)
+        include 'package/dist/occt-import-js.js', 'package/dist/occt-import-js.wasm', 'package/dist/license.*'
+        eachFile { it.path = it.name }
+        includeEmptyDirs = false
+    }
+    into occtWebDir.map { it.dir('web/vendor/occt') }
+}
+sourceSets.main.resources.srcDir(occtWebDir)
+tasks.named('processResources') { dependsOn unpackOcct }
+
+// CodeMirror 6, the Driver Station page's code editor, with its Java mode: every package it needs,
+// pinned. The page loads each package's ES module as published, through its import map (no
+// bundler). "npm" is an unscoped package; any other group is the npm scope ("@codemirror/view").
+def codemirrorPackages = [
+        'npm:codemirror:6.0.2',
+        'codemirror:autocomplete:6.20.4',
+        'codemirror:commands:6.11.1',
+        'codemirror:lang-java:6.0.2',
+        'codemirror:language:6.13.1',
+        'codemirror:lint:6.9.7',
+        'codemirror:search:6.7.2',
+        'codemirror:state:6.7.6',
+        'codemirror:streamparser:6.0.0',
+        'codemirror:view:6.43.15',
+        'lezer:common:1.5.5',
+        'lezer:highlight:1.2.5',
+        'lezer:java:1.1.5',
+        'lezer:lr:1.4.12',
+        'marijn:find-cluster-break:1.0.4',
+        'npm:crelt:1.0.7',
+        'npm:style-mod:4.1.4',
+        'npm:w3c-keyname:2.2.8',
+]
+configurations {
+    codemirror {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+dependencies {
+    codemirrorPackages.each { codemirror "${it}@tgz" }
+}
+def codemirrorWebDir = layout.buildDirectory.dir('generated/codemirror')
+def unpackCodemirror = tasks.register('unpackCodemirror', Sync) {
+    description = 'Puts CodeMirror (the code editor of the Driver Station page) into the web resources.'
+    includeEmptyDirs = false
+    into codemirrorWebDir.map { it.dir('web/vendor/codemirror') }
+    codemirrorPackages.each { coordinates ->
+        def (group, module) = coordinates.split(':')
+        def npmName = group == 'npm' ? module : "@${group}/${module}"
+        def tgz = configurations.codemirror.incoming.artifactView {
+            componentFilter { it instanceof ModuleComponentIdentifier && it.group == group && it.module == module }
+        }.files
+        from({ tarTree(tgz.singleFile) }) {
+            // the module each package.json names, and the license
+            include 'package/dist/index.js', 'package/index.js', 'package/src/style-mod.js', 'package/src/index.js', 'package/LICENSE'
+            eachFile { it.path = "${npmName}/${it.path.substring('package/'.length())}" }
+        }
+    }
+}
+sourceSets.main.resources.srcDir(codemirrorWebDir)
+tasks.named('processResources') { dependsOn unpackCodemirror }
+
+// Season packs: seasons/<id>/ holds the game's season.json and, for what data can't say, Java in
+// package <id>. The Java is compiled into the simulator; the season.json files are read from
+// seasons/ when it is there, and are also built in (with a list of them) for an installed copy.
+def seasonsDir = rootProject.file('seasons')
+sourceSets.main.java.srcDir(seasonsDir)
+def seasonsOut = layout.buildDirectory.dir('generated/seasons')
+def copySeasons = tasks.register('copySeasons') {
+    description = "Builds the season packs' season.json files, and a list of them, into the simulator."
+    inputs.files(fileTree(seasonsDir) { include '*/season.json' })
+    outputs.dir(seasonsOut)
+    doLast {
+        def out = new File(seasonsOut.get().asFile, 'seasons')
+        out.deleteDir()
+        out.mkdirs()
+        def ids = []
+        seasonsDir.eachDir { d ->
+            def json = new File(d, 'season.json')
+            if (json.isFile()) {
+                ids << d.name
+                new File(out, d.name).mkdirs()
+                new File(out, "${d.name}/season.json").bytes = json.bytes
+            }
+        }
+        new File(out, 'index.txt').text = ids.sort().join('\n') + '\n'
+    }
+}
+sourceSets.main.resources.srcDir(seasonsOut)
+tasks.named('processResources') { dependsOn copySeasons }
+
+dependencies {
+    implementation project(':sdk')
+    implementation 'org.ode4j:core:0.5.4'          // rigid-body physics (pure-Java port of ODE)
+    implementation 'io.javalin:javalin:7.2.4'      // HTTP + WebSocket server for the browser UI
+    implementation 'com.google.code.gson:gson:2.15.0'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    realFtcSdk "org.firstinspires.ftc:RobotCore:${ftcSdkVersion}@aar"
+    realFtcSdk "org.firstinspires.ftc:Hardware:${ftcSdkVersion}@aar"
+    realFtcSdk "org.firstinspires.ftc:Vision:${ftcSdkVersion}@aar"
+    realFtcSdk "org.openftc:easyopencv:1.7.3@aar"                 // what FTC SDK 12.0's Vision depends on
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+// The AprilTag detector FIRST's SDK calls (System.loadLibrary("apriltag")), compiled for this
+// machine; see natives/apriltag/README.md. It has to be on java.library.path when the JVM starts.
+def aprilTagNatives = rootProject.file("natives/apriltag/${rootProject.simPlatform}")
+
+application {
+    mainClass = 'ftcsim.Main'
+    applicationName = 'ftc-sim'
+    // Up to half the computer's memory (Java's default is a quarter): reading a large robot CAD
+    // conversion takes a few times its size while it is turned into the robot.
+    applicationDefaultJvmArgs = ['-Djava.library.path=__APP_HOME__/natives', '-XX:MaxRAMPercentage=50']
+}
+
+distributions {
+    main {
+        contents {
+            from(aprilTagNatives) { into 'natives' }
+        }
+    }
+}
+
+tasks.named('startScripts') {
+    // Point java.library.path at the install's natives/ folder, wherever the install is.
+    doLast {
+        unixScript.text = unixScript.text.replace('__APP_HOME__', '\'"$APP_HOME"\'')
+        windowsScript.text = windowsScript.text.replace('__APP_HOME__', '%APP_HOME%')
+    }
+}
+
+// run-sim starts the simulator from a copy of the install that no build changes: installDist rewrites
+// the jars in engine/build/install in place, and a simulator still running from them could no longer
+// load its classes (a second run-sim after the code changed, or after a git pull). The copy is
+// build/run/<id>, named after what is in it, so launches of the same build share one; build/run/current
+// names the newest. The simulator deletes the copies none runs from (ftcsim.RunCopies).
+def runCopies = rootProject.layout.buildDirectory.dir('run')
+tasks.register('prepareRun') {
+    description = 'Copies the install to build/run/<id>, which no build changes, for run-sim to start the simulator from.'
+    def install = tasks.named('installDist', Sync).map { it.destinationDir }
+    dependsOn 'installDist'
+    outputs.upToDateWhen { false }
+    doLast {
+        def from = install.get().toPath()
+        def root = java.nio.file.Files.createDirectories(runCopies.get().asFile.toPath())
+        def files = java.nio.file.Files.walk(from).withCloseable { s ->
+            s.filter { java.nio.file.Files.isRegularFile(it) }.sorted().collect(java.util.stream.Collectors.toList())
+        }
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        def buffer = new byte[1 << 16]
+        files.each { f ->
+            digest.update(from.relativize(f).toString().replace('\\', '/').getBytes('UTF-8'))
+            digest.update((byte) 0)
+            f.withInputStream { is ->
+                int n
+                while ((n = is.read(buffer)) > 0) digest.update(buffer, 0, n)
+            }
+        }
+        def id = digest.digest().encodeHex().toString().substring(0, 16)
+        def copy = root.resolve(id)
+        if (!java.nio.file.Files.isDirectory(copy)) {
+            // Copied beside it and renamed: a copy is whole or not there (another run-sim may be copying too).
+            def partial = root.resolve("${id}.partial-${ProcessHandle.current().pid()}-${System.nanoTime()}")
+            files.each { f ->
+                def to = partial.resolve(from.relativize(f).toString())
+                java.nio.file.Files.createDirectories(to.parent)
+                java.nio.file.Files.copy(f, to, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+            }
+            java.nio.file.Files.writeString(partial.resolve('launched'), '')
+            for (int attempt = 1; !java.nio.file.Files.isDirectory(copy); attempt++) {
+                try {
+                    java.nio.file.Files.move(partial, copy, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                } catch (IOException e) {
+                    // Windows: a virus scanner may hold a new file for a moment. Else run this one as it is.
+                    if (attempt == 20) {
+                        copy = partial
+                        break
+                    }
+                    Thread.sleep(100)
+                }
+            }
+            if (copy != partial && java.nio.file.Files.isDirectory(partial)) partial.toFile().deleteDir()   // another run-sim's won
+        }
+        // When run-sim last started this copy: the simulator doesn't delete it for a while after.
+        java.nio.file.Files.writeString(copy.resolve('launched'), '')
+        def current = root.resolve("current.${ProcessHandle.current().pid()}")
+        java.nio.file.Files.writeString(current, copy.fileName.toString())
+        try {
+            java.nio.file.Files.move(current, root.resolve('current'), java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+        } catch (IOException ignored) {
+            java.nio.file.Files.writeString(root.resolve('current'), copy.fileName.toString())   // being read just then (Windows)
+            java.nio.file.Files.deleteIfExists(current)
+        }
+    }
+}
+
+tasks.named('run') {
+    // Not the start scripts' placeholder (applicationDefaultJvmArgs): this machine's natives folder.
+    jvmArguments.set(["-Djava.library.path=${aprilTagNatives.absolutePath}".toString()])
+    workingDir = rootProject.projectDir
+    standardInput = System.in
+    // Pass simulator options with: gradlew run --args="--project C:/path/to/FtcRobotController"
+}
+
+def realSdkDir = layout.buildDirectory.dir('real-ftc-sdk')
+
+def extractRealFtcSdk = tasks.register('extractRealFtcSdk') {
+    def aars = configurations.realFtcSdk
+    inputs.files(aars)
+    outputs.dir(realSdkDir)
+    doLast {
+        def out = realSdkDir.get().asFile
+        out.mkdirs()
+        aars.each { aar ->
+            def zip = new java.util.zip.ZipFile(aar)
+            try {
+                def entry = zip.getEntry('classes.jar')
+                new File(out, aar.name.replace('.aar', '.jar')).withOutputStream { os -> os << zip.getInputStream(entry) }
+            } finally {
+                zip.close()
+            }
+        }
+    }
+}
+
+tasks.named('test') {
+    // Classes tagged "experiment" are the report's measurements, run by the experiment task below.
+    useJUnitPlatform { excludeTags 'experiment' }
+    dependsOn extractRealFtcSdk
+    workingDir = rootProject.projectDir
+    systemProperty 'ftcsim.realSdkDir', realSdkDir.get().asFile.absolutePath
+    systemProperty 'java.library.path', aprilTagNatives.absolutePath
+    // Where OpenCV and the AprilTag detector exist for this machine, vision tests must run, not skip.
+    systemProperty 'ftcsim.visionExpected',
+            (rootProject.javacppPlatform != null && new File(aprilTagNatives, System.mapLibraryName('apriltag')).isFile()).toString()
+    systemProperty 'ftcsim.simSdkClasses', "${rootDir}/sdk/build/classes/java/main"
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}
+
+// The measurements behind the report (the HIVE launch sweep, the real-time benchmark). They take
+// minutes and their numbers depend on the computer, so they are not part of test:
+//   gradlew :engine:experiment --tests ftcsim.RealTimeBenchmark
+tasks.register('experiment', Test) {
+    description = 'Runs the report\'s measurements (classes tagged "experiment").'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'experiment' }
+    workingDir = rootProject.projectDir
+    systemProperty 'java.library.path', aprilTagNatives.absolutePath
+    outputs.upToDateWhen { false }
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        exceptionFormat = 'full'
+        showStandardStreams = true
+    }
+}

@@ -1,0 +1,21 @@
+# Made on each computer: never upload
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# The simulator's per-robot saved settings and saved camera frames
+robot-data/
+captures/
+
+# The CAD, unzipped from cad_robots/*.zip (each file is too big for GitHub)
+cad_robots/RobotGoat.step
+cad_robots/RobotGoat.step.cadmesh
+
+# The CAD converter's Python setup (cad_robots/tools)
+.venv/
+__pycache__/

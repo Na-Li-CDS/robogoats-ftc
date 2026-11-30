@@ -1,0 +1,164 @@
+{
+  "name": "RobotGoat RED start",
+  "description": "RoboGoats robot from RobotGoat.step (Onshape): goBILDA mecanum StarterBot with the Bobbert arm (Part 19/20) on two position servos, left_intake_servo and right_intake_servo. Drive: left_front_drive...; intake (+ collects); launcher; windmillServo (CR, REVERSE + power 1 feeds); pinpoint. Arm: setPosition 0.35 = up (as in the CAD), 0.763 = down 124 deg forward, into a FLOWER (0.80 = 135 deg, near the floor; stop at 138 deg) (placeholder values until measured on the robot). start: RED, back against the audience wall, facing the red HIVE and centered on it (\"RED: Shoot 4 + Park\"). Use with the default alliance (no --alliance).",
+  "chassis": {
+    "length_m": 0.4572,
+    "width_m": 0.4572,
+    "frame_height_m": 0.09,
+    "ground_clearance_m": 0.025,
+    "mass_kg": 13.0,
+    "color": "#b3261e"
+  },
+  "drive": {
+    "type": "mecanum",
+    "wheel_diameter_mm": 104,
+    "wheelbase_m": 0.336,
+    "track_width_m": 0.35,
+    "motor": "goBILDA 5203 312rpm",
+    "external_gear_ratio": 1.0,
+    "motors": {
+      "front_left": "left_front_drive",
+      "front_right": "right_front_drive",
+      "back_left": "left_back_drive",
+      "back_right": "right_back_drive"
+    },
+    "mirrored_side": "left",
+    "traction_mu": 0.9,
+    "roller_mu": 0.04
+  },
+  "imu": {
+    "name": "imu",
+    "logo": "UP",
+    "usb": "FORWARD"
+  },
+  "devices": [
+    {
+      "type": "motor",
+      "name": "intake",
+      "motor": "goBILDA 5203 1150rpm",
+      "role": "intake",
+      "load": {
+        "kind": "roller",
+        "inertia": 0.0002
+      }
+    },
+    {
+      "type": "motor",
+      "name": "launcher",
+      "motor": "goBILDA 5203 6000rpm",
+      "role": "launcher",
+      "load": {
+        "kind": "flywheel",
+        "inertia": 0.0003
+      }
+    },
+    {
+      "type": "crservo",
+      "name": "windmillServo",
+      "rpm": -50,
+      "role": "feeder"
+    },
+    {
+      "type": "servo",
+      "name": "left_intake_servo",
+      "range_deg": 300,
+      "speed_deg_per_sec": 600
+    },
+    {
+      "type": "servo",
+      "name": "right_intake_servo",
+      "range_deg": 300,
+      "speed_deg_per_sec": 600
+    },
+    {
+      "type": "pinpoint",
+      "name": "pinpoint",
+      "pod": "swingarm"
+    }
+  ],
+  "io": {
+    "command_ms": 1.0,
+    "i2c_ms": 2.5
+  },
+  "cad": {
+    "file": "../RobotGoat.step",
+    "forward": "-z",
+    "up": "-y",
+    "wheels": {
+      "front_left": [
+        "104mm Mecanum Wheel (Left Slant*<2>"
+      ],
+      "front_right": [
+        "104mm Mecanum Wheel (Right Slant*<2>"
+      ],
+      "back_left": [
+        "104mm Mecanum Wheel (Right Slant*<1>"
+      ],
+      "back_right": [
+        "104mm Mecanum Wheel (Left Slant*<1>"
+      ]
+    },
+    "ignore": [
+      "*Nectar*"
+    ],
+    "links": [
+      {
+        "name": "arm",
+        "parts": [
+          "Part 19",
+          "Part 20"
+        ],
+        "joint": "revolute",
+        "axis_point_mm": [
+          -156,
+          -24,
+          -8
+        ],
+        "axis_dir": [
+          1,
+          0,
+          0
+        ],
+        "device": "left_intake_servo",
+        "limits": [
+          0,
+          138
+        ],
+        "start": 0,
+        "torque_nm": 1.8,
+        "mass_kg": 0.4,
+        "servo_center": 45,
+        "ratio": 1
+      }
+    ]
+  },
+  "start": {
+    "biobuzz": [
+      -0.3238,
+      -1.62,
+      90
+    ]
+  },
+  "held_m": [
+    [
+      0.015,
+      0.02,
+      0.064
+    ],
+    [
+      0.005,
+      0.095,
+      0.064
+    ],
+    [
+      0.09,
+      0.015,
+      0.064
+    ],
+    [
+      0.08,
+      0.09,
+      0.064
+    ]
+  ]
+}
